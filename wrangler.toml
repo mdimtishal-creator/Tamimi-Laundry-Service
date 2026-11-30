@@ -1,0 +1,2 @@
+name = "tamimi-laundry-service"
+pages_build_output_dir = "./dist"
