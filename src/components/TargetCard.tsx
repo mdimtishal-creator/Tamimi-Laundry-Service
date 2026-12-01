@@ -22,24 +22,26 @@ export default function TargetCard({ plan, onUpdate }: { plan: any, onUpdate: ()
 
     setSaving(false);
     if (!error) onUpdate();
-    else alert('Error saving target: ' + error.message);
+    else alert('Error saving demand: ' + error.message);
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-      <h2 className="text-lg font-bold text-gray-800 mb-4">Set Daily Targets</h2>
-      <div className="flex gap-4 mb-4">
+    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h2 className="text-lg font-bold text-slate-800 mb-1">Today's Demand</h2>
+      <p className="text-slate-500 text-sm mb-4">Enter required bags from Supervisor.</p>
+      
+      <div className="flex gap-4 mb-5">
         <div className="flex-1">
-          <label className="block text-sm text-red-600 font-semibold mb-1">Red Bags</label>
-          <input type="number" value={red} onChange={(e) => setRed(e.target.value)} disabled={plan?.is_closed} className="w-full border p-2 rounded-lg" placeholder="0" />
+          <label className="block text-sm text-slate-600 font-bold mb-2">Red Bags Required</label>
+          <input type="number" value={red} onChange={(e) => setRed(e.target.value)} disabled={plan?.is_closed} className="w-full border border-slate-300 p-3 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all text-lg font-semibold" placeholder="0" />
         </div>
         <div className="flex-1">
-          <label className="block text-sm text-gray-600 font-semibold mb-1">Gray Bags</label>
-          <input type="number" value={gray} onChange={(e) => setGray(e.target.value)} disabled={plan?.is_closed} className="w-full border p-2 rounded-lg" placeholder="0" />
+          <label className="block text-sm text-slate-600 font-bold mb-2">Gray Bags Required</label>
+          <input type="number" value={gray} onChange={(e) => setGray(e.target.value)} disabled={plan?.is_closed} className="w-full border border-slate-300 p-3 rounded-xl bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all text-lg font-semibold" placeholder="0" />
         </div>
       </div>
-      <button onClick={saveTarget} disabled={saving || plan?.is_closed} className="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold disabled:opacity-50">
-        {saving ? 'Saving...' : plan?.is_closed ? 'Plan Closed' : 'Update Targets'}
+      <button onClick={saveTarget} disabled={saving || plan?.is_closed} className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold disabled:opacity-50 transition-colors shadow-sm">
+        {saving ? 'Saving...' : plan?.is_closed ? 'Plan Closed' : 'Update Demand'}
       </button>
     </div>
   );
