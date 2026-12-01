@@ -9,24 +9,25 @@ export default function Dashboard({ plan, entries, fetchData }: { plan: any, ent
 
   return (
     <div className="space-y-6">
-      <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-4">
-        <h2 className="text-xl font-bold text-blue-800">Manager Dashboard</h2>
-        <p className="text-blue-600 text-sm">Set today's target and monitor live progress.</p>
-      </div>
       
-      {/* Target Set karo aur Progress dekho */}
-      <TargetCard plan={plan} onUpdate={fetchData} />
-      <ProgressCard plan={plan} entries={entries} />
+      {/* Target aur Progress ek row mein desktop par */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <TargetCard plan={plan} onUpdate={fetchData} />
+        <ProgressCard plan={plan} entries={entries} />
+      </div>
+
       <DailyCloser plan={plan} entries={entries} onUpdate={fetchData} />
 
-      {/* Dashboard par bhi trucks dikhenge (Live Status) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
-        <h2 className="text-lg font-bold text-gray-800 mb-4">Live Truck Status</h2>
+      {/* Live Status */}
+      <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 className="text-lg font-bold text-slate-800 mb-4 border-b pb-2">Live Vehicle Status</h2>
         
-        <div className="mb-4">
-          <h3 className="text-md font-bold text-red-600 mb-2">⏳ Loading (Pending)</h3>
+        <div className="mb-6">
+          <h3 className="text-sm font-bold text-amber-600 mb-3 flex items-center gap-2 uppercase tracking-wide">
+            <span className="w-2 h-2 rounded-full bg-amber-500"></span> Loading in Progress
+          </h3>
           {pendingTrucks.length === 0 ? (
-            <p className="text-gray-500 text-sm">No trucks currently loading.</p>
+            <p className="text-slate-400 text-sm italic bg-slate-50 p-3 rounded-lg border border-slate-100">No vehicles currently loading.</p>
           ) : (
             <div className="space-y-2">
               {pendingTrucks.map((entry) => (
@@ -37,11 +38,13 @@ export default function Dashboard({ plan, entries, fetchData }: { plan: any, ent
         </div>
 
         <div>
-          <h3 className="text-md font-bold text-green-600 mb-2">✅ Delivered (Empty)</h3>
+          <h3 className="text-sm font-bold text-emerald-600 mb-3 flex items-center gap-2 uppercase tracking-wide">
+            <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Completed (Emptied)
+          </h3>
           {deliveredTrucks.length === 0 ? (
-            <p className="text-gray-500 text-sm">No trucks delivered yet.</p>
+            <p className="text-slate-400 text-sm italic bg-slate-50 p-3 rounded-lg border border-slate-100">No vehicles completed yet.</p>
           ) : (
-            <div className="space-y-2 opacity-75">
+            <div className="space-y-2 opacity-80">
               {deliveredTrucks.map((entry) => (
                 <TruckCard key={entry.id} entry={entry} onUpdate={fetchData} isClosed={plan?.is_closed} />
               ))}
