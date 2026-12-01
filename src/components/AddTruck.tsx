@@ -1,58 +1,44 @@
-import { useState } from 'react';
 import { supabase } from '../lib/supabase';
 
-export default function AddTruck({ onAdded, isClosed }: { onAdded: () => void, isClosed: boolean }) {
-  const [truckNo, setTruckNo] = useState('');
-  const [color, setColor] = useState('red');
-  const [bagCount, setBagCount] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const handleAdd = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!truckNo || !bagCount) return;
-    setLoading(true);
-    const today = new Date().toISOString().split('T')[0];
-
+export default function TruckCard({ entry, onUpdate, isClosed }: { entry: any, onUpdate: () => void, isClosed: boolean }) {
+  const markEmpty = async () => {
     const { error } = await supabase
       .from('truck_entries')
-      .insert([{
-        plan_date: today,
-        truck_no: truckNo,
-        color: color,
-        bag_count: parseInt(bagCount),
-        status: 'loading'
-      }]);
+      .update({ status: 'delivered', marked_empty_at: new Date().toISOString() })
+      .eq('id', entry.id);
 
-    setLoading(false);
-    if (!error) {
-      setTruckNo('');
-      setBagCount('');
-      onAdded();
-    } else {
-      alert('Error adding truck: ' + error.message);
-    }
+    if (!error) onUpdate();
+    else alert('Error updating truck: ' + error.message);
   };
 
-  if (isClosed) return <div className="bg-gray-100 p-4 rounded-xl text-center text-gray-500 font-bold">Plan is closed for today.</div>;
+  const isDelivered = entry.status === 'delivered';
+  const colorBadge = entry.color === 'red' ? 'bg-red-100 text-red-700' : entry.color === 'gray' ? 'bg-gray-200 text-gray-800' : 'bg-purple-100 text-purple-700';
 
   return (
-    <form onSubmit={handleAdd} className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 mb-6">
-      <h2 className="text-lg font-bold text-gray-800 mb-4">Add Truck Entry 📦</h2>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <input type="text" placeholder="Truck No (e.g. QA-123)" value={truckNo} onChange={(e) => setTruckNo(e.target.value)} required className="border p-2 rounded-lg" />
+    <div className={`p-4 rounded-lg border flex justify-between items-center mb-2 ${isDelivered ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'}`}>
+      <div>
+        <div className="font-bold text-gray-800 flex items-center gap-2">
+          🚚 {entry.truck_no}
+          <span className={`text-xs px-2 py-1 rounded-full uppercase font-bold ${colorBadge}`}>{entry.color}</span>
+        </div>
+        <div className="text-sm text-gray-600 mt-1">{entry.bag_count} Bags</div>
         
-        <select value={color} onChange={(e) => setColor(e.target.value)} className="border p-2 rounded-lg bg-white">
-          <option value="red">Red</option>
-          <option value="gray">Gray</option>
-          <option value="mix">Mix</option>
-        </select>
-
-        <input type="number" placeholder="Bag Count" value={bagCount} onChange={(e) => setBagCount(e.target.value)} required className="border p-2 rounded-lg" />
-        
-        <button type="submit" disabled={loading} className="bg-green-600 text-white font-bold py-2 rounded-lg disabled:opacity-50">
-          {loading ? 'Adding...' : 'Add Truck'}
-        </button>
+        {/* Supervisor Name Yahan Dikhega */}
+        {entry.supervisor_name && (
+          <div className="text-xs text-blue-600 font-semibold mt-1 bg-blue-50 inline-block px-2 py-1 rounded">
+            👤 {entry.supervisor_name}
+          </div>
+        )}
       </div>
-    </form>
+      <div>
+        {isDelivered ? (
+          <span className="text-green-600 font-bold text-sm">✅ Delivered</span>
+        ) : (
+          <button onClick={markEmpty} disabled={isClosed} className="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm font-semibold hover:bg-blue-200 disabled:opacity-50">
+            Mark Empty
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
