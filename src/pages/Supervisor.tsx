@@ -1,7 +1,7 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import TruckCard from '../components/TruckCard';
+import ProgressCard from '../components/ProgressCard'; // Naya import
 
 export default function Supervisor({ plan, entries, fetchData }: { plan: any, entries: any[], fetchData: () => void }) {
   const [truckNo, setTruckNo] = useState('');
@@ -11,7 +11,6 @@ export default function Supervisor({ plan, entries, fetchData }: { plan: any, en
   const [shift, setShift] = useState('Day');
   const [loading, setLoading] = useState(false);
 
-  // Browser mein naam save karo taaki baar baar na dalna pade
   useEffect(() => {
     const savedName = localStorage.getItem('supervisor_name');
     if (savedName) setSupervisorName(savedName);
@@ -38,7 +37,7 @@ export default function Supervisor({ plan, entries, fetchData }: { plan: any, en
       color: color,
       bag_count: parseInt(bagCount),
       status: 'loading',
-      supervisor_name: `${supervisorName} (${shift})` // Naam ke sath shift bhi save hoga
+      supervisor_name: `${supervisorName} (${shift})`
     }]);
 
     setLoading(false);
@@ -53,9 +52,21 @@ export default function Supervisor({ plan, entries, fetchData }: { plan: any, en
 
   const isClosed = plan?.is_closed;
 
+  // Trucks ko alag karo
+  const pendingTrucks = entries.filter(e => e.status === 'loading');
+  const deliveredTrucks = entries.filter(e => e.status === 'delivered');
+
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       
+      {/* Target Progress (Agar Manager ne target set kiya hai) */}
+      {plan && (
+        <div className="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <h3 className="text-blue-800 font-bold mb-2">Today's Target</h3>
+          <ProgressCard plan={plan} entries={entries} />
+        </div>
+      )}
+
       {/* Supervisor Info Header */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
         <label className="block text-sm font-bold text-gray-700 mb-1">Your Name (Supervisor)</label>
@@ -72,7 +83,6 @@ export default function Supervisor({ plan, entries, fetchData }: { plan: any, en
             <option value="Night">Night Shift</option>
           </select>
         </div>
-        <p className="text-xs text-gray-500 mt-1">Your name will be saved automatically for next time.</p>
       </div>
 
       {/* Add Truck Form */}
@@ -98,25 +108,44 @@ export default function Supervisor({ plan, entries, fetchData }: { plan: any, en
         </form>
       )}
 
-      {/* Trucks List */}
+      {/* PENDING TRUCKS (Loading) */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold text-gray-800">Today's Trucks</h2>
-          <span className="bg-blue-100 text-blue-800 text-xs font-bold px-2 py-1 rounded">
-            {entries.length} Trucks
+          <h2 className="text-lg font-bold text-red-600 flex items-center gap-2">⏳ Pending Trucks (Loading)</h2>
+          <span className="bg-red-100 text-red-800 text-xs font-bold px-2 py-1 rounded">
+            {pendingTrucks.length} Trucks
           </span>
         </div>
         
-        {entries.length === 0 ? (
-          <div className="text-center text-gray-500 py-8">No trucks added yet today.</div>
+        {pendingTrucks.length === 0 ? (
+          <div className="text-center text-gray-500 py-4">No pending trucks. Good job!</div>
         ) : (
           <div className="space-y-2">
-            {entries.map((entry) => (
+            {pendingTrucks.map((entry) => (
               <TruckCard key={entry.id} entry={entry} onUpdate={fetchData} isClosed={isClosed} />
             ))}
           </div>
         )}
       </div>
+
+      {/* DELIVERED TRUCKS (Completed) */}
+      {deliveredTrucks.length > 0 && (
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 opacity-75">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-lg font-bold text-green-600 flex items-center gap-2">✅ Completed (Delivered)</h2>
+            <span className="bg-green-100 text-green-800 text-xs font-bold px-2 py-1 rounded">
+              {deliveredTrucks.length} Trucks
+            </span>
+          </div>
+          
+          <div className="space-y-2">
+            {deliveredTrucks.map((entry) => (
+              <TruckCard key={entry.id} entry={entry} onUpdate={fetchData} isClosed={isClosed} />
+            ))}
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
