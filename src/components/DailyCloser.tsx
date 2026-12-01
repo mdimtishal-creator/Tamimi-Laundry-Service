@@ -5,21 +5,32 @@ export default function DailyCloser({ plan, entries, onUpdate }: { plan: any, en
   const [showReport, setShowReport] = useState(false);
   const [closing, setClosing] = useState(false);
 
+  const todayDate = plan?.plan_date || new Date().toISOString().split('T')[0];
+
   const closeDay = async () => {
     if (!window.confirm('Are you sure you want to close the day? No more trucks can be added.')) return;
     
     setClosing(true);
-    const { error } = await supabase
-      .from('daily_plans')
-      .update({ is_closed: true, closed_at: new Date().toISOString() })
-      .eq('plan_date', plan.plan_date);
+    
+    try {
+      // Upsert use kar rahe hain taaki agar pehle target set nahi hua tha, 
+      // toh plan khud ban jaye aur close ho jaye.
+      const { error } = await supabase
+        .from('daily_plans')
+        .upsert({ 
+          plan_date: todayDate, 
+          is_closed: true, 
+          closed_at: new Date().toISOString() 
+        }, { onConflict: 'plan_date' });
 
-    setClosing(false);
-    if (!error) {
+      if (error) throw error;
+
       setShowReport(true); // Report show karo
-      onUpdate();
-    } else {
+      onUpdate(); // Data refresh karo
+    } catch (error: any) {
       alert('Error closing day: ' + error.message);
+    } finally {
+      setClosing(false); // Button ko wapas normal karo
     }
   };
 
@@ -55,7 +66,7 @@ export default function DailyCloser({ plan, entries, onUpdate }: { plan: any, en
           </div>
         ) : (
           <button onClick={closeDay} disabled={closing} className="w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition shadow-md disabled:opacity-50">
-            {closing ? 'Closing...' : 'Close Day & Generate Report'}
+            {closing ? 'Generating Report...' : 'Close Day & Generate Report'}
           </button>
         )}
       </div>
@@ -68,7 +79,7 @@ export default function DailyCloser({ plan, entries, onUpdate }: { plan: any, en
             {/* Header */}
             <div className="bg-slate-900 text-white p-6 text-center">
               <h2 className="text-2xl font-extrabold tracking-tight">Day End Report</h2>
-              <p className="text-slate-400 text-sm mt-1">{plan?.plan_date}</p>
+              <p className="text-slate-400 text-sm mt-1">{todayDate}</p>
             </div>
 
             {/* Body */}
