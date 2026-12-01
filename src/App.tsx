@@ -8,7 +8,6 @@ export default function App() {
   const [entries, setEntries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // URL se page check karo (default dashboard rahega)
   const [currentPage, setCurrentPage] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get('page') === 'entry' ? 'entry' : 'dashboard';
@@ -44,30 +43,30 @@ export default function App() {
     window.history.pushState({}, '', url.toString());
   };
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center text-xl font-bold">Loading QACC Laundry...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-xl font-bold text-blue-600">Loading Tamimi Laundry...</div>;
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 md:p-8">
-      <header className="max-w-4xl mx-auto mb-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+    <div className="min-h-screen bg-slate-50 p-4 md:p-8 font-sans">
+      <header className="max-w-4xl mx-auto mb-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-gray-200 pb-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-800">QACC Laundry</h1>
-            <p className="text-gray-500 font-semibold">Tamimi Group — {today}</p>
+            <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight">Tamimi Laundry</h1>
+            <p className="text-slate-500 font-medium text-sm mt-1">Daily Operations — {today}</p>
           </div>
           
-          {/* Navigation Tabs */}
-          <div className="flex bg-gray-200 p-1 rounded-lg w-full md:w-auto">
+          {/* Professional Tabs */}
+          <div className="flex bg-slate-200 p-1 rounded-xl w-full md:w-auto shadow-inner">
             <button 
               onClick={() => navigateTo('dashboard')}
-              className={`flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all ${currentPage === 'dashboard' ? 'bg-white shadow text-blue-600' : 'text-gray-600 hover:text-gray-800'}`}
+              className={`flex-1 md:flex-none px-8 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 ${currentPage === 'dashboard' ? 'bg-white shadow text-blue-700' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              👨‍💼 Manager Dashboard
+              Dashboard
             </button>
             <button 
               onClick={() => navigateTo('entry')}
-              className={`flex-1 md:flex-none px-6 py-2 rounded-md font-bold text-sm transition-all ${currentPage === 'entry' ? 'bg-white shadow text-green-600' : 'text-gray-600 hover:text-gray-800'}`}
+              className={`flex-1 md:flex-none px-8 py-2.5 rounded-lg font-bold text-sm transition-all duration-200 ${currentPage === 'entry' ? 'bg-white shadow text-blue-700' : 'text-slate-600 hover:text-slate-900'}`}
             >
-              🚚 Supervisor Entry
+              Entry
             </button>
           </div>
         </div>
